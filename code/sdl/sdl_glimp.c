@@ -463,7 +463,7 @@ static void GLimp_BindContextToPbuffer( void )
 		return;
 	}
 
-	ri.Printf( PRINT_ALL, "gl4es: context bound to a 16x16 pbuffer before init\n" );
+	ri.Printf( PRINT_ALL, "gl4es: context bound to a 16x16 pbuffer\n" );
 }
 #endif
 
@@ -1030,6 +1030,17 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
 				SDL_window = NULL;
 				continue;
 			}
+
+#ifdef USE_GL4ES
+			// Fixed in OPM
+			//  And again after it. gl4es probes the hardware on a context of its
+			//  own while it initialises, and finishes by making *no* context
+			//  current rather than putting ours back. Everything the renderer
+			//  uploads from here until the OpenXR session binds the context again
+			//  would go nowhere, without an error: that is the whole of R_Init,
+			//  font atlases included, which is why text came out as solid boxes.
+			GLimp_BindContextToPbuffer();
+#endif
 
 			if ( contexts[type].profileMask == SDL_GL_CONTEXT_PROFILE_CORE ) {
 				const char *renderer;
